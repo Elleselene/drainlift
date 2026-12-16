@@ -30,6 +30,7 @@ export default defineConfig(({ command }) => ({
       },
       // Gamitin natin yung src/server.ts bilang server entry (may error page siya)
       server: { entry: "server" },
+      spa: { enabled: process.env.MOBILE_BUILD === "1" },
     }),
 
     // Nitro = pang-build ng server output.
