@@ -1,5 +1,5 @@
 {
   "appId": "com.drainlift.app",
   "appName": "DrainLift",
-  "webDir": ".output/public"
+  "webDir": "dist/client"
 }
