@@ -25,6 +25,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: "sb_publishable_xxyK8sHNoONqbflsCdxZ_Q__V2J04Pv"
           SUPABASE_URL: "https://placeholder.supabase.co"
           SUPABASE_SERVICE_ROLE_KEY: "placeholder"
+          VITE_API_BASE: "https://drainlift.onrender.com"
         run: |
           npm install
           npm run build
