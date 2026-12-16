@@ -30,6 +30,9 @@ jobs:
           npm run build
           cp dist/client/_shell.html dist/client/index.html
 
+
+      - name: Ipakita ang profile file
+        run: cat dist/client/assets/profile-*.js
       - name: Gawin ang APK
         run: |
           npm install @capacitor/core @capacitor/android
