@@ -85,6 +85,7 @@ export default defineConfig(({ command }) => ({
 
   // Same CSS transformer na gamit dati para hindi magbago ang lumalabas na styles
   css: { transformer: "lightningcss" },
+    build: { minify: process.env.MOBILE_BUILD !== "1" },
 
   resolve: {
     // "@" = src folder, kaya "@/lib/utils" ang import imbes na "../../lib/utils"
