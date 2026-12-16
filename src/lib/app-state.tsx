@@ -9,6 +9,16 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase-client";
+// Para sa APK lang: ituro ang mga /api/ request sa Render
+const API_BASE = import.meta.env.VITE_API_BASE;
+if (API_BASE && typeof window !== "undefined") {
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = (input, init) =>
+    originalFetch(
+      typeof input === "string" && input.startsWith("/api/") ? API_BASE + input : input,
+      init,
+    );
+}
 
 // App-wide state (theme, TOTOONG Supabase login session, at profile info).
 // Gumamit ako ng React Context para hindi na kailangan mag-pass ng props sa bawat page.
