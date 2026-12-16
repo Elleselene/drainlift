@@ -1,8 +1,6 @@
 name: Build DrainLift APK
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -20,24 +18,21 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install at build web app
+      - name: Build web app
+        env:
+          MOBILE_BUILD: "1"
         run: |
-          [ -f package.json ] || npm init -y
           npm install
-          npm run build --if-present
+          npm run build
+          SHELL_FILE=$(find .output dist -name _shell.html | head -n 1)
+          echo "Shell file: $SHELL_FILE"
+          cp "$SHELL_FILE" .output/public/index.html
 
-      - name: Install Capacitor
+      - name: Gawin ang APK
         run: |
           npm install @capacitor/core @capacitor/android
           npm install -D @capacitor/cli
-
-      - name: Gawin ang Android project
-        run: |
-          [ -d android ] || npx cap add android
-          npx cap sync android
-
-      - name: Build APK
-        run: |
+          npx cap add android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
