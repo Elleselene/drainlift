@@ -39,7 +39,7 @@ export default defineConfig(({ command }) => ({
     // Pwede itong palitan sa ibang preset (hal. "cloudflare-module" kung Cloudflare Workers
     // ang gagamitin) sa pamamagitan ng NITRO_PRESET environment variable, walang kailangang
     // baguhin dito sa code.
-    ...(command === "build"
+        ...(command === "build" && process.env.MOBILE_BUILD !== "1"
       ? [nitro({ defaultPreset: process.env["NITRO_PRESET"] || "node-server" })]
       : []),
 
@@ -47,6 +47,7 @@ export default defineConfig(({ command }) => ({
 
     VitePWA({
       registerType: "autoUpdate",
+        disable: process.env.MOBILE_BUILD === "1",
 
       manifest: {
         name: "DrainLift",
