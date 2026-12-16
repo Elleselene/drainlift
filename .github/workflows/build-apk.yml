@@ -21,10 +21,10 @@ jobs:
       - name: Build web app
         env:
           MOBILE_BUILD: "1"
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: placeholder
+          VITE_SUPABASE_URL: "https://nmjaozmnvfdbffuvmcgh.supabase.co"
+          VITE_SUPABASE_ANON_KEY: "sb_publishable_xxyK8sHNoONqbflsCdxZ_Q__V2J04Pv"
+          SUPABASE_URL: "https://placeholder.supabase.co"
+          SUPABASE_SERVICE_ROLE_KEY: "placeholder"
         run: |
           npm install
           npm run build
