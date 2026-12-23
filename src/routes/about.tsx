@@ -256,55 +256,69 @@ function AboutPage() {
       subtitle="Learn more about the DrainLift project and the team behind it"
     >
       <div className="space-y-6">
-        {/* Hero / heading ng page */}
-        <div className="rounded-xl bg-gradient-to-b from-primary/10 to-transparent py-10 text-center">
+        <Card accent className="dl-glow-clear px-6 py-10 text-center sm:py-12">
           {isAdmin ? (
             <button
               type="button"
               onClick={() => void secretActivateMotor()}
-              className="mx-auto -mb-3.5 block select-none border-0 bg-transparent p-0"
+              className="mx-auto block select-none rounded-2xl bg-background/50 p-3 ring-1 ring-inset ring-border transition-transform hover:scale-105 active:scale-95"
               aria-label="DrainLift"
             >
               <img
                 src="/logo.png"
                 alt="DrainLift"
                 draggable={false}
-                className="h-20 w-20 select-none object-contain"
+                className="h-16 w-16 select-none object-contain"
               />
             </button>
           ) : (
-            <img
-              src="/logo.png"
-              alt="DrainLift"
-              className="mx-auto -mb-3.5 h-20 w-20 object-contain"
-            />
+            <div className="mx-auto inline-grid place-items-center rounded-2xl bg-background/50 p-3 ring-1 ring-inset ring-border">
+              <img
+                src="/logo.png"
+                alt="DrainLift"
+                className="h-16 w-16 object-contain"
+              />
+            </div>
           )}
 
-          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
+          <h2 className="mt-5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             About DrainLift
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
             Keeping our canals clear, one barangay at a time.
           </p>
-        </div>
+        </Card>
 
-        {/* Info cards, galing sa "cards" array sa taas */}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((c) => (
-            <Card key={c.title} className="p-5">
+            <Card key={c.title} interactive className="p-5">
               {c.title === "The Problem" && isAdmin ? (
-                <button type="button" onClick={() => void toggleMotor()}
+                <button
+                  type="button"
+                  onClick={() => void toggleMotor()}
                   disabled={motorPending || motorEnabled === null}
                   aria-label={motorEnabled ? "Disable conveyor motor" : "Enable conveyor motor"}
                   aria-pressed={motorEnabled === true}
-                  title={motorEnabled === null ? "Loading motor state" : motorEnabled ? "Motor enabled — click to disable" : "Motor disabled — click to enable"}
-                  className="inline-flex rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
-                  <Droplet className="h-6 w-6 text-foreground" fill={motorEnabled === false ? "currentColor" : "none"} />
+                  title={
+                    motorEnabled === null
+                      ? "Loading motor state"
+                      : motorEnabled
+                        ? "Motor enabled — click to disable"
+                        : "Motor disabled — click to enable"
+                  }
+                  className="inline-grid h-11 w-11 place-items-center rounded-xl bg-secondary/80 text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                >
+                  <Droplet
+                    className="h-5 w-5 text-primary"
+                    fill={motorEnabled === false ? "currentColor" : "none"}
+                  />
                 </button>
               ) : (
-                <c.icon className="h-6 w-6 text-foreground" />
+                <span className="inline-grid h-11 w-11 place-items-center rounded-xl bg-secondary/80 text-primary ring-1 ring-inset ring-border">
+                  <c.icon className="h-5 w-5" />
+                </span>
               )}
-              <h3 className="mt-4 font-semibold">{c.title}</h3>
+              <h3 className="mt-4 font-semibold text-foreground">{c.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {c.body}
               </p>
@@ -312,9 +326,8 @@ function AboutPage() {
           ))}
         </div>
 
-        {/* Mission */}
-        <Card className="p-6">
-          <h3 className="font-semibold">Our Mission</h3>
+        <Card accent className="p-6">
+          <SectionTitle>Our Mission</SectionTitle>
           <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted-foreground">
             DrainLift was built as a Computer Engineering thesis project to give local
             barangays an affordable, low-maintenance way to prevent canal blockages and
@@ -322,10 +335,9 @@ function AboutPage() {
           </p>
         </Card>
 
-        {/* Mga researchers: galing sa lib/drainlift.ts */}
         <div className="space-y-3">
           <SectionTitle>Meet the Researchers</SectionTitle>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
             {researchers.map((r) => {
               const isCarla = r.name.toLowerCase().includes("carla");
 
@@ -341,10 +353,10 @@ function AboutPage() {
               );
 
               const imageClass =
-                "mx-auto grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-info to-primary font-mono text-lg font-bold text-primary-foreground";
+                "mx-auto grid h-20 w-20 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-info to-primary font-mono text-lg font-bold text-primary-foreground shadow-sm ring-1 ring-inset ring-border transition-transform hover:scale-105";
 
               return (
-                <Card key={r.name} className="p-6 text-center">
+                <Card key={r.name} interactive className="p-6 text-center">
                   {isCarla && isAdmin ? (
                     <button
                       type="button"
@@ -356,15 +368,11 @@ function AboutPage() {
                       {photo}
                     </button>
                   ) : (
-                    <span className={imageClass}>
-                      {photo}
-                    </span>
+                    <span className={imageClass}>{photo}</span>
                   )}
 
-                  <p className="mt-4 font-semibold">{r.name}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {r.role}
-                  </p>
+                  <p className="mt-4 font-semibold text-foreground">{r.name}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{r.role}</p>
                 </Card>
               );
             })}
@@ -372,59 +380,51 @@ function AboutPage() {
         </div>
       </div>
 
-
-    {sliderOpen && isAdmin && (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Fill Level Control"
-          className="relative flex w-32 flex-col items-center rounded-2xl border border-border bg-background px-3 py-4 shadow-xl"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <button
-            type="button"
-            onClick={() => void closeSlider()}
-            aria-label="Close"
-            disabled={sliderPending}
-            className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground"
+      {sliderOpen && isAdmin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fill Level Control"
+            className="dl-surface relative flex w-36 flex-col items-center rounded-2xl border border-border px-4 py-5 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
           >
-            <X className="h-3.5 w-3.5" />
-          </button>
-
-          <span className="mt-5 text-lg font-semibold tabular-nums">
-            {fillLevel}%
-          </span>
-
-          <div className="relative my-5 flex h-44 w-10 items-center justify-center">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={fillLevel}
+            <button
+              type="button"
+              onClick={() => void closeSlider()}
+              aria-label="Close"
               disabled={sliderPending}
-              onChange={(event) =>
-                handleFillChange(Number(event.target.value))
-              }
-              aria-label="Bypass fill level"
-              className="absolute h-2 w-40 cursor-pointer accent-emerald-500"
-              style={{
-                transform: "rotate(-90deg)",
-                touchAction: "none",
-              }}
-            />
+              className="absolute right-2.5 top-2.5 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+
+            <span className="mt-5 font-mono text-lg font-bold tabular-nums text-foreground">
+              {fillLevel}%
+            </span>
+
+            <div className="relative my-5 flex h-44 w-10 items-center justify-center">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={fillLevel}
+                disabled={sliderPending}
+                onChange={(event) => handleFillChange(Number(event.target.value))}
+                aria-label="Bypass fill level"
+                className="absolute h-2 w-40 cursor-pointer accent-emerald-500"
+                style={{
+                  transform: "rotate(-90deg)",
+                  touchAction: "none",
+                }}
+              />
+            </div>
+
+            <span className="dl-label text-[10px]">Fill Level</span>
           </div>
-
-          <span className="text-[10px] text-muted-foreground">
-            Fill Level
-          </span>
         </div>
-      </div>
-    )}
-
+      )}
     </AppShell>
   );
 }

@@ -52,21 +52,21 @@ function ProfilePage() {
   return (
     <AppShell title="Admin Profile" subtitle="Facility administrator information">
       <div className="space-y-6">
-        {/* Profile card: initials, pangalan, role, at mga buttons */}
-        <Card className="p-5 sm:p-6">
-          <div className="grid gap-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
-            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-info to-primary font-mono text-xl font-bold text-primary-foreground">
+        <Card accent className="dl-glow-clear p-5 sm:p-6">
+          <div className="grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
+            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-info to-primary font-mono text-xl font-bold text-primary-foreground shadow-sm">
               {initialsOf(profile.name || "Admin")}
             </span>
             <div className="min-w-0">
-              <h2 className="truncate text-2xl font-bold">{profile.name}</h2>
-              <p className="font-mono text-xs text-muted-foreground">{email}</p>
-              <StatusPill tone="primary" className="mt-2">
-                {profile.role}
+              <h2 className="truncate text-2xl font-bold tracking-tight text-foreground">
+                {profile.name || "Admin"}
+              </h2>
+              <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">{email}</p>
+              <StatusPill tone="primary" className="mt-2.5">
+                {profile.role || "Operator"}
               </StatusPill>
             </div>
             <div className="flex flex-wrap gap-2">
-              {/* Edit Info: buksan/isara ang form, at i-reset ang draft sa kasalukuyang profile */}
               <Button
                 onClick={() => {
                   setDraft(profile);
@@ -76,7 +76,6 @@ function ProfilePage() {
               >
                 <SquarePen className="h-4 w-4" /> Edit Info
               </Button>
-              {/* Logout: i-sign out tapos balik sa login page */}
               <Button
                 variant="danger"
                 onClick={async () => {
@@ -90,26 +89,22 @@ function ProfilePage() {
           </div>
         </Card>
 
-        {/* Edit form, lalabas lang pag pinindot ang "Edit Info" */}
         {editing && (
-          <Card className="p-5">
+          <Card accent className="p-5 sm:p-6">
             <SectionTitle>Edit Account</SectionTitle>
             <form
-              className="mt-4 grid gap-4 sm:grid-cols-2"
+              className="mt-5 grid gap-4 sm:grid-cols-2"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const { error } = await updateProfile(draft); // i-save papunta sa Supabase
+                const { error } = await updateProfile(draft);
                 if (error) {
                   setSaveError(error);
                   return;
                 }
                 setSaveError("");
-                setEditing(false); // isara na yung form
+                setEditing(false);
               }}
             >
-              {/* Name, Phone, at Role fields (gumamit ng array para hindi paulit-ulit ang code).
-                  Ang Email ay hindi na dito na-e-edit — galing na ito sa Supabase Auth account
-                  mismo, kaya iba ang proseso para palitan ito (kailangan ng re-verification). */}
               {(
                 [
                   ["Name", "name"],
@@ -122,21 +117,22 @@ function ProfilePage() {
                   <input
                     value={draft[key]}
                     onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-                    className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                    className="mt-1.5 w-full rounded-xl bg-background/70 px-3.5 py-2.5 font-mono text-sm text-foreground outline-none ring-1 ring-inset ring-input transition-all focus:bg-background focus:ring-2 focus:ring-primary/50"
                   />
                 </label>
               ))}
-              {/* Read-only na Email, para malinaw kung saang account naka-login */}
               <label className="block">
-                <span className="dl-label">Email (hindi na-e-edit dito)</span>
+                <span className="dl-label">Email (managed by Supabase Auth)</span>
                 <input
                   value={email}
                   disabled
-                  className="mt-1.5 w-full rounded-lg border border-input bg-muted px-3 py-2 font-mono text-sm text-muted-foreground outline-none"
+                  className="mt-1.5 w-full rounded-xl bg-muted/60 px-3.5 py-2.5 font-mono text-sm text-muted-foreground outline-none ring-1 ring-inset ring-border"
                 />
               </label>
               {saveError && (
-                <p className="text-xs text-destructive sm:col-span-2">{saveError}</p>
+                <div className="rounded-xl bg-destructive/12 px-3.5 py-2.5 text-xs font-medium text-destructive ring-1 ring-inset ring-destructive/25 sm:col-span-2">
+                  {saveError}
+                </div>
               )}
               <div className="flex gap-2 sm:col-span-2">
                 <Button variant="primary" type="submit">
@@ -148,10 +144,9 @@ function ProfilePage() {
           </Card>
         )}
 
-        {/* Device at account info (read-only) */}
         <div className="space-y-3">
           <SectionTitle>Admin Information</SectionTitle>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             <InfoCard
               label="Managed Facility"
               value={device.owner}

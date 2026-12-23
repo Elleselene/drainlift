@@ -248,7 +248,7 @@ function FAQPage() {
 
         <div className="space-y-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               value={query}
@@ -257,11 +257,11 @@ function FAQPage() {
                 setOpenId(null);
               }}
               placeholder="Search frequently asked questions…"
-              className="h-11 w-full rounded-xl border border-border-strong bg-card pl-10 pr-4 text-sm text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-info/60 focus:shadow-[0_0_0_3px_rgba(0,180,255,0.08)]"
+              className="dl-surface h-12 w-full rounded-2xl border border-border pl-11 pr-4 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-info/50 focus:ring-2 focus:ring-info/25"
             />
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="inline-flex flex-wrap gap-1 rounded-2xl bg-secondary/70 p-1 ring-1 ring-inset ring-border">
             {categories.map((item) => {
               const active = category === item.id;
               return (
@@ -273,10 +273,10 @@ function FAQPage() {
                     setOpenId(null);
                   }}
                   className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    "rounded-xl px-3 py-1.5 text-xs font-medium transition-all",
                     active
-                      ? "border-primary/50 bg-primary/15 text-primary shadow-[0_0_18px_rgba(0,255,160,0.06)]"
-                      : "border-border-strong bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-card text-primary shadow-sm ring-1 ring-inset ring-primary/25"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {item.label}
@@ -308,21 +308,28 @@ function FAQPage() {
                         <Card
                           key={faq.id}
                           className={cn(
-                            "overflow-hidden transition-[border-color,box-shadow] duration-200",
-                            open && "border-info/40 shadow-[inset_3px_0_0_0_var(--color-info),0_0_22px_rgba(0,180,255,0.05)]",
+                            "overflow-hidden transition-all duration-200",
+                            open && "border-info/35 shadow-[inset_3px_0_0_0_var(--color-info)]",
                           )}
                         >
                           <button
                             type="button"
                             aria-expanded={open}
                             onClick={() => setOpenId(open ? null : faq.id)}
-                            className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 text-left sm:px-5"
+                            className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-secondary/30"
                           >
-                            <span className={cn("text-sm font-semibold text-foreground", open && "text-info")}>{faq.question}</span>
                             <span
                               className={cn(
-                                "grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border-strong bg-secondary text-muted-foreground transition-colors",
-                                open && "border-info/40 bg-info/10 text-info",
+                                "text-sm font-semibold text-foreground",
+                                open && "text-info",
+                              )}
+                            >
+                              {faq.question}
+                            </span>
+                            <span
+                              className={cn(
+                                "grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-secondary/80 text-muted-foreground transition-colors",
+                                open && "bg-info/15 text-info",
                               )}
                             >
                               {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -335,8 +342,10 @@ function FAQPage() {
                             )}
                           >
                             <div className="overflow-hidden">
-                              <div className="border-t border-border bg-muted/30 px-4 py-4 sm:px-5">
-                                <p className="max-w-4xl text-sm leading-7 text-muted-foreground">{faq.answer}</p>
+                              <div className="border-t border-border/70 bg-secondary/25 px-5 py-4">
+                                <p className="max-w-4xl text-sm leading-7 text-muted-foreground">
+                                  {faq.answer}
+                                </p>
                               </div>
                             </div>
                           </div>

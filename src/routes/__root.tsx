@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { AppStateProvider } from "@/lib/app-state";
+import { AppStateProvider, useAppState } from "@/lib/app-state";
 import { Toaster } from "@/components/ui/sonner";
 
 // Root route: ito yung pinaka-balot ng lahat ng pages (layout, meta tags, error pages).
@@ -142,6 +142,11 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ThemedToaster() {
+  const { theme } = useAppState();
+  return <Toaster position="top-right" theme={theme} richColors />;
+}
+
 // Bumabalot sa lahat ng pages ng React Query at ng app state (theme, login, profile)
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -152,7 +157,7 @@ function RootComponent() {
         {/* Dito lalabas yung kasalukuyang page. Huwag tanggalin kasi walang lalabas na page pag nawala ito */}
         <Outlet />
         {/* Toast notifications (hal. pag na-auto-release na ang actuator) */}
-        <Toaster position="top-right" theme="dark" richColors />
+        <ThemedToaster />
       </AppStateProvider>
     </QueryClientProvider>
   );

@@ -85,10 +85,13 @@ function NotificationsPage() {
 
   return (
     <AppShell title="Notifications" subtitle="Alert history and acknowledgment log">
-      <div className="space-y-5">
-        {/* Summary cards: bilangin ang bawat status */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard value={allRows.length} label="Total Notifications" icon={<Bell className="h-5 w-5" />} />
+      <div className="space-y-6">
+        <div className="grid gap-3.5 sm:grid-cols-3">
+          <StatCard
+            value={allRows.length}
+            label="Total Notifications"
+            icon={<Bell className="h-5 w-5" />}
+          />
           <StatCard
             value={allRows.filter((r) => r.status === "acknowledged").length}
             label="Acknowledged"
@@ -103,97 +106,150 @@ function NotificationsPage() {
           />
         </div>
 
-        {/* Title at mga filter buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>Notification History</SectionTitle>
-          <div className="flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <Button
-                key={f}
-                variant={filter === f ? "primary" : "default"}
-                className="px-3 py-1.5 text-xs"
-                onClick={() => {
-                  setFilter(f);
-                  setPage(0); // bumalik sa page 1 tuwing magpapalit ng filter
-                }}
-              >
-                {f}
-              </Button>
-            ))}
+          <div className="inline-flex flex-wrap gap-1 rounded-2xl bg-secondary/70 p-1 ring-1 ring-inset ring-border">
+            {filters.map((f) => {
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => {
+                    setFilter(f);
+                    setPage(0);
+                  }}
+                  className={
+                    active
+                      ? "rounded-xl bg-card px-3 py-1.5 text-xs font-medium text-primary shadow-sm ring-1 ring-inset ring-primary/25 transition-all"
+                      : "rounded-xl px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  }
+                >
+                  {f}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Table ng notifications */}
-        <Card className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted/40 text-left">
-                {["#", "Notification", "Timestamp", "Device ID", "Fill Level", "Action"].map(
-                  (h) => (
-                    <th key={h} className="dl-label px-4 py-3">
-                      {h}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {/* Habang hinihintay pa ang response galing sa backend */}
-              {rows === null && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    Loading notification history…
-                  </td>
+        {/* Mobile card list */}
+        <div className="space-y-2.5 md:hidden">
+          {rows === null && (
+            <Card className="px-4 py-10 text-center text-sm text-muted-foreground">
+              Loading notification history…
+            </Card>
+          )}
+          {rows !== null && visible.length === 0 && (
+            <Card className="px-4 py-10 text-center text-sm text-muted-foreground">
+              No notifications for this filter.
+            </Card>
+          )}
+          {rows !== null &&
+            visible.map((n) => (
+              <Card key={n.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">{n.title}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                      #{n.index} · {n.subtitle}
+                    </p>
+                  </div>
+                  {n.status === "acknowledged" && (
+                    <StatusPill tone="primary">Acknowledged</StatusPill>
+                  )}
+                  {n.status === "auto-released" && (
+                    <StatusPill tone="warning">Auto-Released</StatusPill>
+                  )}
+                  {n.status === "released" && (
+                    <StatusPill tone="warning">Actuator Activated</StatusPill>
+                  )}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <FillBar level={n.fillLevel} className="flex-1" />
+                  <span className="font-mono text-xs font-medium tabular-nums">
+                    {n.fillLevel}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                  <span className="text-info">{n.deviceId}</span>
+                  <span>{n.timestamp}</span>
+                </div>
+              </Card>
+            ))}
+        </div>
+
+        {/* Desktop table */}
+        <Card className="hidden overflow-hidden md:block">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-secondary/40 text-left">
+                  {["#", "Notification", "Timestamp", "Device ID", "Fill Level", "Action"].map(
+                    (h) => (
+                      <th key={h} className="dl-label px-5 py-3.5">
+                        {h}
+                      </th>
+                    ),
+                  )}
                 </tr>
-              )}
-              {/* Rows para sa kasalukuyang page lang */}
-              {rows !== null &&
-                visible.map((n) => (
-                  <tr key={n.id} className="border-b border-border last:border-0">
-                    <td className="px-4 py-3 font-mono text-muted-foreground">{n.index}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{n.title}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{n.subtitle}</p>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">{n.timestamp}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-info">{n.deviceId}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <FillBar level={n.fillLevel} className="w-20" />
-                        <span className="font-mono text-xs">{n.fillLevel}%</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {/* Bawat row dito ay laging RESOLVED na (acknowledged o released) —
-                          ang kasalukuyang "buhay" pang alert (kung meron) ay nasa Dashboard,
-                          hindi dito sa history. */}
-                      {n.status === "acknowledged" && (
-                        <StatusPill tone="primary">Acknowledged</StatusPill>
-                      )}
-                      {n.status === "auto-released" && (
-                        <StatusPill tone="warning">Auto-Released</StatusPill>
-                      )}
-                      {n.status === "released" && (
-                        <StatusPill tone="warning">Actuator Activated</StatusPill>
-                      )}
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {rows === null && (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
+                      Loading notification history…
                     </td>
                   </tr>
-                ))}
-              {/* Mensahe kung walang tugma sa filter */}
-              {rows !== null && visible.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    No notifications for this filter.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+                {rows !== null &&
+                  visible.map((n) => (
+                    <tr key={n.id} className="transition-colors hover:bg-secondary/35">
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">
+                        {n.index}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-foreground">{n.title}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">{n.subtitle}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">
+                        {n.timestamp}
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-info">{n.deviceId}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <FillBar level={n.fillLevel} className="w-20" />
+                          <span className="font-mono text-xs font-medium tabular-nums">
+                            {n.fillLevel}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {n.status === "acknowledged" && (
+                          <StatusPill tone="primary">Acknowledged</StatusPill>
+                        )}
+                        {n.status === "auto-released" && (
+                          <StatusPill tone="warning">Auto-Released</StatusPill>
+                        )}
+                        {n.status === "released" && (
+                          <StatusPill tone="warning">Actuator Activated</StatusPill>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                {rows !== null && visible.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
+                      No notifications for this filter.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </Card>
 
-        {/* Pagination: Previous / Next */}
         <div className="flex items-center justify-between gap-3">
-          <p className="font-mono text-xs text-muted-foreground">
+          <p className="font-mono text-xs tabular-nums text-muted-foreground">
             Page {page + 1} of {pages}
           </p>
           <div className="flex gap-2">

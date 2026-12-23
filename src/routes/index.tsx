@@ -251,17 +251,17 @@ function Dashboard() {
 
   return (
     <AppShell
-      title="Notification Dashboard"
-      subtitle="Waste Compartment Monitoring — Real-time Alerts"
+      title="Dashboard"
+      subtitle="Waste compartment monitoring & real-time alerts"
       actions={
-        <StatusPill tone="primary" className="hidden sm:inline-flex">
-          {"Live Monitoring"}
+        <StatusPill tone="primary" pulse className="hidden sm:inline-flex">
+          Live Monitoring
         </StatusPill>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
         {dto === null ? (
-          <Card className="border-border p-4 sm:p-5">
+          <Card className="p-6">
             <p className="text-sm text-muted-foreground">
               {loadFailed
                 ? "Unable to reach the server. Retrying…"
@@ -269,65 +269,99 @@ function Dashboard() {
             </p>
           </Card>
         ) : !showAlertCard ? (
-          <Card className="border-primary/40 p-4 sm:p-5">
-            <div className="flex items-center gap-4">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-primary/40 bg-primary/15 text-primary">
-                <CheckCircle2 className="h-7 w-7" />
-              </span>
-              <div className="min-w-0">
-                <StatusPill tone="primary">All Clear</StatusPill>
-                <h2 className="mt-2 text-xl font-bold sm:text-2xl">
-                  Waste Compartment — {dto.fillLevel >= 100 ? "Monitoring" : "Not Full"}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  <strong className="text-white">Current Fill Level: {dto.fillLevel}%</strong>{" "}
-                  {"Monitoring the waste compartment fill level."}
-                </p>
+          <Card className="dl-glow-clear border-primary/25 p-5 sm:p-6">
+            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(180px,240px)] md:items-center">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary ring-1 ring-inset ring-primary/25">
+                  <CheckCircle2 className="h-7 w-7" />
+                </span>
+                <div className="min-w-0">
+                  <StatusPill tone="primary" pulse>
+                    All Clear
+                  </StatusPill>
+                  <h2 className="mt-2.5 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                    Waste Compartment — {dto.fillLevel >= 100 ? "Monitoring" : "Not Full"}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Sensor actively monitoring waste capacity in real time.
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-2xl bg-background/45 p-4 ring-1 ring-inset ring-border">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="dl-label">Fill Level</span>
+                  <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
+                    {dto.fillLevel}%
+                  </span>
+                </div>
+                <FillBar level={dto.fillLevel} className="mt-3 h-2.5" />
               </div>
             </div>
           </Card>
         ) : (
-          <Card className="dl-glow-alert border-destructive/40 p-4 sm:p-5">
-            <div className="grid gap-4 lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:items-center">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-destructive/40 bg-destructive/15 text-destructive">
-                <AlertTriangle className="h-7 w-7" />
-              </span>
-              <div className="min-w-0">
-                {status === "SENT" && <StatusPill tone="danger">Live Alert</StatusPill>}
-                {status === "ACKNOWLEDGED" && <StatusPill tone="primary">Acknowledged</StatusPill>}
-                {status === "RELEASED" && (
-                  <StatusPill tone="warning">
-                    {isAutoReleased ? "Released Automatically" : "Released"}
-                  </StatusPill>
-                )}
-                <h2 className="mt-2 text-xl font-bold sm:text-2xl">
-                  DrainLift Unit – Waste Full
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {status === "SENT" &&
-                    "The waste compartment has reached maximum capacity. Immediate collection is required."}
-                  {status === "ACKNOWLEDGED" &&
-                    "The alert has been acknowledged. No release was requested."}
-                  {status === "RELEASED" &&
-                    (isAutoReleased
-                      ? "The countdown expired. A release command was sent automatically."
-                      : "A release command was sent.")}
-                  {status === "RELEASED" && (
-                    <>
-                      {" "}
-                      Returning to monitoring in{" "}
-                      <span className="font-mono">{formatClock(resetRemainingMs / 1000)}</span>.
-                    </>
+          <Card className="dl-glow-alert border-destructive/30 p-5 sm:p-6">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-destructive/15 text-destructive ring-1 ring-inset ring-destructive/30">
+                  <AlertTriangle className="h-7 w-7" />
+                </span>
+                <div className="min-w-0">
+                  {status === "SENT" && (
+                    <StatusPill tone="danger" pulse>
+                      Live Alert
+                    </StatusPill>
                   )}
+                  {status === "ACKNOWLEDGED" && (
+                    <StatusPill tone="primary">Acknowledged</StatusPill>
+                  )}
+                  {status === "RELEASED" && (
+                    <StatusPill tone="warning">
+                      {isAutoReleased ? "Released Automatically" : "Released"}
+                    </StatusPill>
+                  )}
+                  <h2 className="mt-2.5 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                    DrainLift Unit – Waste Full
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {status === "SENT" &&
+                      "The waste compartment has reached maximum capacity. Immediate collection is required."}
+                    {status === "ACKNOWLEDGED" &&
+                      "The alert has been acknowledged. No release was requested."}
+                    {status === "RELEASED" &&
+                      (isAutoReleased
+                        ? "The countdown expired. A release command was sent automatically."
+                        : "A release command was sent.")}
+                    {status === "RELEASED" && (
+                      <>
+                        {" "}
+                        Returning to monitoring in{" "}
+                        <span className="font-mono tabular-nums text-foreground">
+                          {formatClock(resetRemainingMs / 1000)}
+                        </span>
+                        .
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-3 max-w-xs">
+                    <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Fill Level</span>
+                      <span className="font-mono font-semibold tabular-nums text-foreground">
+                        {dto.fillLevel}%
+                      </span>
+                    </div>
+                    <FillBar level={dto.fillLevel} className="h-2" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-background/45 px-5 py-3.5 text-left ring-1 ring-inset ring-border lg:text-center">
+                <p className="dl-label">Auto-Release In</p>
+                <p className="mt-1 font-mono text-3xl font-bold tabular-nums tracking-tight text-destructive">
+                  {countdown}
                 </p>
               </div>
-              <div className="shrink-0 border-l border-border pl-7 pr-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  Auto-Release In
-                </p>
-                <p className="mt-1 font-mono text-3xl font-bold text-destructive">{countdown}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
+
+              <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                 <Button variant="primary" onClick={handleAcknowledge} disabled={!canAct}>
                   <CheckCircle2 className="h-4 w-4" />
                   Acknowledge Now
@@ -340,14 +374,28 @@ function Dashboard() {
             </div>
           </Card>
         )}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           <InfoCard label="Owner" value={device.owner} icon={<Building2 className="h-4 w-4" />} />
-          <InfoCard label="Installation Date" value={device.installationDate} icon={<Calendar className="h-4 w-4" />} />
-          <InfoCard label="Device Number" value={device.deviceNumber} icon={<KeyRound className="h-4 w-4" />} />
+          <InfoCard
+            label="Installation Date"
+            value={device.installationDate}
+            icon={<Calendar className="h-4 w-4" />}
+          />
+          <InfoCard
+            label="Device Number"
+            value={device.deviceNumber}
+            icon={<KeyRound className="h-4 w-4" />}
+          />
           <InfoCard label="Location" value={device.location} icon={<MapPin className="h-4 w-4" />} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard value={historyRows?.length ?? "—"} label="Recent Notifications" icon={<Bell className="h-5 w-5" />} />
+
+        <div className="grid gap-3.5 sm:grid-cols-3">
+          <StatCard
+            value={historyRows?.length ?? "—"}
+            label="Recent Notifications"
+            icon={<Bell className="h-5 w-5" />}
+          />
           <StatCard
             value={historyRows?.filter((r) => r.status === "acknowledged").length ?? "—"}
             label="Acknowledged"
@@ -361,56 +409,117 @@ function Dashboard() {
             tone="warning"
           />
         </div>
+
         <div className="space-y-3">
           <SectionTitle>Notification History</SectionTitle>
-          <Card className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-left">
-                  {["#", "Notification", "Timestamp", "Device ID", "Fill Level", "Action"].map((h) => (
-                    <th key={h} className="dl-label px-4 py-3">{h}</th>
+
+          {/* Mobile card list */}
+          <div className="space-y-2.5 md:hidden">
+            {historyRows === null && (
+              <Card className="px-4 py-8 text-center text-sm text-muted-foreground">
+                Loading notification history…
+              </Card>
+            )}
+            {historyRows !== null && historyRows.length === 0 && (
+              <Card className="px-4 py-8 text-center text-sm text-muted-foreground">
+                No notifications yet.
+              </Card>
+            )}
+            {historyRows?.map((n) => (
+              <Card key={n.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">{n.title}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                      #{n.index} · {n.subtitle}
+                    </p>
+                  </div>
+                  {n.status === "acknowledged" && <StatusPill tone="primary">Acknowledged</StatusPill>}
+                  {n.status === "auto-released" && <StatusPill tone="warning">Auto-Released</StatusPill>}
+                  {n.status === "released" && <StatusPill tone="warning">Released</StatusPill>}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <FillBar level={n.fillLevel} className="flex-1" />
+                  <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+                    {n.fillLevel}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                  <span className="text-info">{n.deviceId}</span>
+                  <span>{n.timestamp}</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          {/* Desktop seamless table */}
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-secondary/40 text-left">
+                    {["#", "Notification", "Timestamp", "Device ID", "Fill Level", "Action"].map(
+                      (h) => (
+                        <th key={h} className="dl-label px-5 py-3.5">
+                          {h}
+                        </th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {historyRows === null && (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
+                        Loading notification history…
+                      </td>
+                    </tr>
+                  )}
+                  {historyRows !== null && historyRows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
+                        No notifications yet.
+                      </td>
+                    </tr>
+                  )}
+                  {historyRows?.map((n) => (
+                    <tr
+                      key={n.id}
+                      className="transition-colors hover:bg-secondary/35"
+                    >
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">
+                        {n.index}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-foreground">{n.title}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">{n.subtitle}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">
+                        {n.timestamp}
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-info">{n.deviceId}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <FillBar level={n.fillLevel} className="w-20" />
+                          <span className="font-mono text-xs font-medium tabular-nums">
+                            {n.fillLevel}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {n.status === "acknowledged" && (
+                          <StatusPill tone="primary">Acknowledged</StatusPill>
+                        )}
+                        {n.status === "auto-released" && (
+                          <StatusPill tone="warning">Released Automatically</StatusPill>
+                        )}
+                        {n.status === "released" && <StatusPill tone="warning">Released</StatusPill>}
+                      </td>
+                    </tr>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {historyRows === null && (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      Loading notification history…
-                    </td>
-                  </tr>
-                )}
-                {historyRows !== null && historyRows.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      No notifications yet.
-                    </td>
-                  </tr>
-                )}
-                {historyRows?.map((n) => (
-                  <tr key={n.id} className="border-b border-border last:border-0">
-                    <td className="px-4 py-3 font-mono text-muted-foreground">{n.index}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{n.title}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{n.subtitle}</p>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">{n.timestamp}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-info">{n.deviceId}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <FillBar level={n.fillLevel} className="w-20" />
-                        <span className="font-mono text-xs">{n.fillLevel}%</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {n.status === "acknowledged" && <StatusPill tone="primary">Acknowledged</StatusPill>}
-                      {n.status === "auto-released" && <StatusPill tone="warning">Released Automatically</StatusPill>}
-                      {n.status === "released" && <StatusPill tone="warning">Released</StatusPill>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           </Card>
         </div>
       </div>
